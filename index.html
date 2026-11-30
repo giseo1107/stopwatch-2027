@@ -47,7 +47,7 @@ h1,h2,p{word-break:keep-all;overflow-wrap:anywhere}
 <div id="stage" class="stage">
 <section class="hero"><h2 id="modeTitle"></h2><p id="modeLine"></p></section>
 <nav class="tabs view" aria-label="숫자 보기"><button id="viewHide" class="tab" type="button">숫자 숨기고 하기</button><button id="viewShow" class="tab" type="button">숫자 보면서 하기</button></nav>
-<section aria-live="polite"><div class="board"><p class="target"><b id="targetLabel" class="mono"></b><span id="viewBadge"></span></p><div id="display" class="display">00.00</div></div><div class="status-area"><p id="hint" class="hint"></p><p id="diffLine" class="diff" hidden></p><p id="gradeLine" class="grade" hidden></p></div><div id="actions" class="actions"><button id="mainBtn" class="main-button" type="button">시작</button><button id="shareBtn" class="share-button" type="button" hidden>결과 공유</button></div><p id="shareMsg" class="share-msg"></p></section>
+<section><div class="board"><p class="target"><b id="targetLabel" class="mono"></b><span id="viewBadge"></span></p><div id="display" class="display">00.00</div></div><div class="status-area" aria-live="polite"><p id="hint" class="hint"></p><p id="diffLine" class="diff" hidden></p><p id="gradeLine" class="grade" hidden></p></div><div id="actions" class="actions"><button id="mainBtn" class="main-button" type="button">시작</button><button id="shareBtn" class="share-button" type="button" hidden>결과 공유</button></div><p id="shareMsg" class="share-msg" aria-live="polite"></p></section>
 <section id="resultArea" class="result" hidden aria-live="polite"><p id="bestLine" class="best"></p><p id="gapLine" class="gap"></p><button id="quickBtn" class="quick-button" type="button" hidden>2.027초로 빨리 한 판</button><button id="rankBtn" class="quick-button" type="button" hidden>순위 보기</button><div class="recent"><p class="recent-title">최근 기록</p><ul id="recentList"></ul></div></section>
 </div>
 </main>
@@ -110,7 +110,7 @@ mainBtn.addEventListener("pointerdown",pressHandler);mainBtn.addEventListener("p
 /* 시각이 필요 없는 버튼은 click: 스크롤하려고 닿은 손으로 판이 바뀌지 않게 */
 modeMain.addEventListener("click",function(){setMode("main");});modeQuick.addEventListener("click",function(){setMode("quick");});quickBtn.addEventListener("click",function(){setMode("quick");});
 viewHide.addEventListener("click",function(){setView(false);});viewShow.addEventListener("click",function(){setView(true);});shareBtn.addEventListener("click",shareHandler);rankBtn.addEventListener("click",function(){window.ait?.leaderboard?.();});
-document.addEventListener("keydown",function(event){if((event.key===" "||event.key==="Enter")&&!event.repeat){event.preventDefault();primary(pressTime(event));}});
+document.addEventListener("keydown",function(event){if(event.target!==mainBtn&&event.target.closest&&event.target.closest("button,input,textarea,select,a"))return;if((event.key===" "||event.key==="Enter")&&!event.repeat){event.preventDefault();primary(pressTime(event));}});
 document.addEventListener("visibilitychange",function(){if(document.hidden&&game.state==="running"){game.state="void";window.ait?.awake?.(false);render();}});
 /* 토스 SDK 창구(window.ait)는 이 스크립트 뒤에 붙으므로, 붙은 뒤 순위 안내를 다시 그린다 */window.addEventListener("ait-ready",function(){if(game.state!=="running")render();});
 render();window.requestAnimationFrame(tick);
@@ -150,7 +150,7 @@ render();window.requestAnimationFrame(tick);
     // 브라우저 공유 시트가 있으면 열고, 없으면 글을 복사한다. 글 끝에 이 사이트 주소를 붙인다
     share: function (text) {
       var message = text + '\n\n도전해 보세요 👉 ' + location.origin + location.pathname;
-      if (navigator.share) return navigator.share({ text: message }).then(function () { return 'shared'; }, function (e) { if (e && e.name === 'AbortError') return 'cancel'; throw e; });
+      if (navigator.share) return navigator.share({ text: message }).then(function () { return 'shared'; }, function (e) { if (e && e.name === 'AbortError') return 'cancel'; return navigator.clipboard.writeText(message).then(function () { return 'copied'; }); });
       return navigator.clipboard.writeText(message).then(function () { return 'copied'; });
     },
   };
