@@ -5,26 +5,37 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>2027 스톱워치</title>
 <style>
-:root{--bg:#0E0F12;--panel:#1A1C21;--amber:#FFB300;--text:#F2F2EC;--muted:#8A8F98}
+/* 판마다 화면 색이 통째로 바뀐다: 20.27초는 호박색(따뜻한 검정 바탕), 2.027초는 청록색(차가운 검정 바탕). 판 버튼은 늘 자기 판 색을 띤다 */
+:root{--bg:#120F09;--panel:#1E1912;--soft:#2D2310;--line:#4D4130;--accent:#FFB300;--ink:#161005;--text:#F4F1EA;--muted:#A39C8F;--main:#FFB300;--main-dim:#7A6224;--quick:#2FD8EE;--quick-dim:#237080}
+:root[data-mode=quick]{--bg:#07131A;--panel:#0C2029;--soft:#0C3140;--line:#285260;--accent:#2FD8EE;--ink:#03161B;--muted:#93A8B0}
 /* 화면 크기 기준: 1rem이 화면 폭과 높이 중 좁은 쪽에 맞춰 커지고 작아진다(375×812에서 16px).
    아래 크기는 모두 rem이라 기기가 바뀌어도 화면 전체가 같은 비율로 맞춰진다. 테두리 1px만 고정 */
 html{font-size:clamp(11px,min(4.27vw,2vh),22px);font-size:clamp(11px,min(4.27vw,2svh),22px)}
 *{box-sizing:border-box;max-width:100%}
-html,body{margin:0;background:#0E0F12!important;color:#F2F2EC!important;overflow-x:hidden}
+html,body{margin:0;background:var(--bg)!important;color:var(--text)!important;overflow-x:hidden}
 body,button,textarea{font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif!important}
-body{font-size:1rem;line-height:1.5}
-button,textarea{background-color:#0E0F12!important;color:#F2F2EC!important}
-button{border:1px solid var(--muted);border-radius:.25rem;cursor:pointer;font:inherit;touch-action:manipulation;user-select:none}
-button:focus-visible,textarea:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
-h1,p{word-break:keep-all;overflow-wrap:anywhere}
+body{font-size:1.0625rem;line-height:1.5}
+button,textarea{background-color:var(--bg)!important;color:var(--text)!important}
+button{border:1px solid var(--line);border-radius:.375rem;cursor:pointer;font:inherit;touch-action:manipulation;user-select:none}
+button:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,p{word-break:keep-all;overflow-wrap:anywhere}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace!important;font-variant-numeric:tabular-nums}
 .app{width:100%;max-width:35rem;margin:0 auto;padding:1.25rem 1rem 2rem}
-.header{display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;border-bottom:1px solid var(--muted);padding-bottom:.75rem;margin-bottom:.75rem}.header h1{font-size:1.25rem;margin:0}.header span{color:var(--muted);font-size:.875rem;text-align:right}
-.intro{margin:0 0 .75rem}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:.5rem}.tabs.view{margin-bottom:.875rem}.tab{min-height:2.75rem;padding:.375rem;font-size:.9375rem}.tab.active{color:var(--amber)!important;border-color:var(--amber);box-shadow:inset 0 0 0 1px var(--amber);font-weight:700}.tab:disabled{opacity:.55;cursor:not-allowed}
-.target{font-weight:700;margin:0 0 .375rem}.display{height:10.5rem;display:flex;align-items:center;justify-content:center;background:var(--panel);border:1px solid var(--muted);border-radius:.25rem;color:var(--amber);font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace!important;font-variant-numeric:tabular-nums;font-weight:700;font-size:min(24vw,8.5rem);line-height:1.1;letter-spacing:-.06em;white-space:nowrap;overflow:hidden}.status-area{min-height:4.5rem;margin:.75rem 0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.hint{margin:0;color:var(--muted)}.diff,.grade{margin:0;text-align:center}.diff{font-size:1.5rem;font-weight:700;color:var(--text)}.grade{font-size:1rem;color:var(--amber)}
+.header{display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;border-bottom:1px solid var(--line);padding-bottom:.625rem;margin-bottom:.75rem}.header h1{font-size:1.375rem;margin:0}.header span{color:var(--muted);font-size:.9375rem;text-align:right}
+/* 판 고르기: 크게, 두 판이 색으로 갈린다 */
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:.625rem;margin-bottom:.875rem}.mode-btn{min-height:4.25rem;padding:.375rem;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}.mode-btn b{font-size:1.75rem;font-weight:800;letter-spacing:-.03em}.mode-btn small{font-size:.9375rem;color:var(--muted)}.mode-btn.main{border-color:var(--main-dim)}.mode-btn.main b{color:var(--main)}.mode-btn.quick{border-color:var(--quick-dim)}.mode-btn.quick b{color:var(--quick)}.mode-btn.active{background-color:var(--soft)!important;border-color:var(--accent);box-shadow:inset 0 0 0 .1875rem var(--accent)}.mode-btn.active small{color:var(--text);font-weight:700}
+/* 판 소개: 판마다 제목·한 줄 성격·뒤에 깔린 큰 숫자가 다르다 */
+.hero{position:relative;overflow:hidden;margin:0 0 .75rem;padding:.625rem 1rem .75rem;border-radius:.5rem;background:var(--soft);border-left:.3125rem solid var(--accent)}.hero h2{position:relative;margin:0;font-size:1.875rem;line-height:1.25;color:var(--accent)}.hero p{position:relative;margin:.125rem 0 0;font-size:1.0625rem}.hero::after{content:"20.27";position:absolute;right:-1rem;top:50%;transform:translateY(-50%);font:800 6rem/1 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:-.06em;color:var(--accent);opacity:.08;pointer-events:none}:root[data-mode=quick] .hero::after{content:"2.027"}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:.875rem}.tab{min-height:2.75rem;padding:.375rem;font-size:1rem}.tab.active{color:var(--accent)!important;border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:700}.tab:disabled,.mode-btn:disabled{opacity:.55;cursor:not-allowed}
+/* 표시판: 위 띠에 목표, 아래에 숫자. 2.027초는 숫자를 기울여 빠른 판 느낌 */
+.board{background:var(--panel);border:1px solid var(--line);border-radius:.5rem;overflow:hidden}.target{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;margin:0;padding:.375rem .875rem;border-bottom:1px solid var(--line)}.target b{font-size:1.375rem;color:var(--accent)}.target span{color:var(--muted);font-size:.9375rem;text-align:right}
+.display{height:9.25rem;display:flex;align-items:center;justify-content:center;color:var(--accent);font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace!important;font-variant-numeric:tabular-nums;font-weight:700;font-size:min(24vw,8.5rem);line-height:1.1;letter-spacing:-.06em;white-space:nowrap;overflow:hidden}:root[data-mode=quick] .display{font-style:oblique 10deg}
+.status-area{min-height:4.5rem;margin:.75rem 0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.hint{margin:0;color:var(--muted)}.diff,.grade{margin:0;text-align:center}.diff{font-size:1.75rem;font-weight:700;line-height:1.3;color:var(--text)}.grade{font-size:1.125rem;color:var(--accent)}
 .actions{display:grid;gap:.5rem}.actions.two{grid-template-columns:1fr 1fr}
-.main-button,.share-button{width:100%;min-height:5.25rem;border:0;border-radius:.25rem;background-color:var(--amber)!important;color:#0E0F12!important;font-size:1.75rem;font-weight:800}.main-button.stop{background-color:#F2F2EC!important}.main-button.again{background-color:var(--panel)!important;color:var(--text)!important;border:1px solid var(--muted)}.main-button:disabled{opacity:.55;cursor:not-allowed}.share-msg{min-height:1.25rem;margin:.375rem 0 0;color:var(--muted);font-size:.875rem;text-align:center}
-.result{margin-top:1rem;padding:1.125rem;background:var(--panel);border:1px solid var(--muted);border-radius:.25rem}.result p{margin:0 0 .625rem}.best,.gap,.recent-title{color:var(--muted)}.quick-button{width:100%;min-height:3rem;margin-top:.75rem;padding:.5rem}.recent{border-top:1px solid var(--muted);margin-top:1.125rem;padding-top:.875rem}.recent ul{margin:.5rem 0 0;padding:0;list-style:none}.recent li{padding:.4375rem 0;border-bottom:1px solid var(--muted);font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace!important}
+.main-button,.share-button{width:100%;min-height:5.25rem;border:0;border-radius:.5rem;background-color:var(--accent)!important;color:var(--ink)!important;font-size:1.875rem;font-weight:800}.main-button.stop{background-color:var(--text)!important}.main-button.again{background-color:var(--panel)!important;color:var(--text)!important;border:1px solid var(--line)}.main-button:disabled{opacity:.55;cursor:not-allowed}.share-msg{min-height:1.25rem;margin:.375rem 0 0;color:var(--muted);font-size:.9375rem;text-align:center}
+.result{margin-top:1rem;padding:1.125rem;background:var(--panel);border:1px solid var(--line);border-radius:.5rem}.result p{margin:0 0 .625rem}.best,.gap,.recent-title{color:var(--muted)}.quick-button{width:100%;min-height:3rem;margin-top:.75rem;padding:.5rem}.recent{border-top:1px solid var(--line);margin-top:1.125rem;padding-top:.875rem}.recent ul{margin:.5rem 0 0;padding:0;list-style:none}.recent li{padding:.4375rem 0;border-bottom:1px solid var(--line);font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace!important}
+/* 판을 바꾸면 다른 쪽으로 넘어가듯 들어온다(2.027초는 오른쪽에서, 20.27초는 왼쪽에서) */
+@keyframes pageIn{from{opacity:0;transform:translateX(var(--from,1.5rem))}to{opacity:1;transform:none}}.stage.enter{animation:pageIn .28s ease-out}:root[data-mode=main] .stage{--from:-1.5rem}@media (prefers-reduced-motion:reduce){.stage.enter{animation:none}}
 /* 토스 상단 바(--sat·--nav, 토스 안에서만 값이 있다) 아래에서 시작 */
 .app{padding-top:max(1.25rem,calc(var(--sat,0px) + var(--nav,0px) + .5rem))}
 </style>
@@ -32,14 +43,16 @@ h1,p{word-break:keep-all;overflow-wrap:anywhere}
 <body>
 <main class="app">
 <header class="header"><h1>2027 스톱워치</h1><span>숫자 없이 감으로 멈추기</span></header>
-<p class="intro">감으로 20.27초에 멈춰 보세요. 숫자를 숨기면 진짜 감각이 드러나요.</p>
-<nav class="tabs" aria-label="판 선택"><button id="modeMain" class="tab" type="button">20.27초</button><button id="modeQuick" class="tab" type="button">2.027초 · 빨리 한 판</button></nav>
+<nav class="modes" aria-label="판 선택"><button id="modeMain" class="mode-btn main" type="button"><b class="mono">20.27초</b><small>길게 버티는 판</small></button><button id="modeQuick" class="mode-btn quick" type="button"><b class="mono">2.027초</b><small>빨리 한 판</small></button></nav>
+<div id="stage" class="stage">
+<section class="hero"><h2 id="modeTitle"></h2><p id="modeLine"></p></section>
 <nav class="tabs view" aria-label="숫자 보기"><button id="viewHide" class="tab" type="button">숫자 숨기고 하기</button><button id="viewShow" class="tab" type="button">숫자 보면서 하기</button></nav>
-<section aria-live="polite"><p class="target" id="targetLabel"></p><div id="display" class="display">00.00</div><div class="status-area"><p id="hint" class="hint"></p><p id="diffLine" class="diff" hidden></p><p id="gradeLine" class="grade" hidden></p></div><div id="actions" class="actions"><button id="mainBtn" class="main-button" type="button">시작</button><button id="shareBtn" class="share-button" type="button" hidden>결과 공유</button></div><p id="shareMsg" class="share-msg"></p></section>
+<section aria-live="polite"><div class="board"><p class="target"><b id="targetLabel" class="mono"></b><span id="viewBadge"></span></p><div id="display" class="display">00.00</div></div><div class="status-area"><p id="hint" class="hint"></p><p id="diffLine" class="diff" hidden></p><p id="gradeLine" class="grade" hidden></p></div><div id="actions" class="actions"><button id="mainBtn" class="main-button" type="button">시작</button><button id="shareBtn" class="share-button" type="button" hidden>결과 공유</button></div><p id="shareMsg" class="share-msg"></p></section>
 <section id="resultArea" class="result" hidden aria-live="polite"><p id="bestLine" class="best"></p><p id="gapLine" class="gap"></p><button id="quickBtn" class="quick-button" type="button" hidden>2.027초로 빨리 한 판</button><button id="rankBtn" class="quick-button" type="button" hidden>순위 보기</button><div class="recent"><p class="recent-title">최근 기록</p><ul id="recentList"></ul></div></section>
+</div>
 </main>
 <script>
-var MODES={main:{id:"main",label:"20.27초",unitMs:10,digits:2,target:2027,hideAfterMs:3000,mask:"--.--"},quick:{id:"quick",label:"2.027초",unitMs:1,digits:3,target:2027,hideAfterMs:500,mask:"-.---"}};
+var MODES={main:{id:"main",label:"20.27초",unitMs:10,digits:2,target:2027,hideAfterMs:3000,mask:"--.--",title:"20초를 버티는 감각",line:"긴 호흡으로 끝까지 속으로 세는 판이에요"},quick:{id:"quick",label:"2.027초",unitMs:1,digits:3,target:2027,hideAfterMs:500,mask:"-.---",title:"눈 깜짝할 2초",line:"숨 한 번에 끝나는 1000분의 1초 승부예요"}};
 /* 기록은 판(20.27/2.027)과 숫자 보기 여부마다 최고 기록 하나와 최근 5개만 이 기기(localStorage)에 남긴다. 저장이 막힌 환경이면 이번 접속 동안만 쓴다 */
 var STORE_KEY="stopwatch-2027-records";
 function okRec(r){return !!r&&Number.isInteger(r.units)&&Number.isInteger(r.diff);}
@@ -51,7 +64,7 @@ function addRecord(r){var s=slot();s.recent.push(r);if(s.recent.length>5)s.recen
 var clockFn=function(){return performance.now();};
 function nowMs(){return clockFn();}
 window.setClock=function(fn){clockFn=fn;};
-var mainBtn=document.getElementById("mainBtn"),display=document.getElementById("display"),hint=document.getElementById("hint"),targetLabel=document.getElementById("targetLabel"),resultArea=document.getElementById("resultArea"),diffLine=document.getElementById("diffLine"),gradeLine=document.getElementById("gradeLine"),bestLine=document.getElementById("bestLine"),gapLine=document.getElementById("gapLine"),recentList=document.getElementById("recentList"),shareBtn=document.getElementById("shareBtn"),shareMsg=document.getElementById("shareMsg"),actions=document.getElementById("actions"),quickBtn=document.getElementById("quickBtn"),modeMain=document.getElementById("modeMain"),modeQuick=document.getElementById("modeQuick"),viewHide=document.getElementById("viewHide"),viewShow=document.getElementById("viewShow"),rankBtn=document.getElementById("rankBtn");
+var mainBtn=document.getElementById("mainBtn"),display=document.getElementById("display"),hint=document.getElementById("hint"),targetLabel=document.getElementById("targetLabel"),resultArea=document.getElementById("resultArea"),diffLine=document.getElementById("diffLine"),gradeLine=document.getElementById("gradeLine"),bestLine=document.getElementById("bestLine"),gapLine=document.getElementById("gapLine"),recentList=document.getElementById("recentList"),shareBtn=document.getElementById("shareBtn"),shareMsg=document.getElementById("shareMsg"),actions=document.getElementById("actions"),quickBtn=document.getElementById("quickBtn"),modeMain=document.getElementById("modeMain"),modeQuick=document.getElementById("modeQuick"),viewHide=document.getElementById("viewHide"),viewShow=document.getElementById("viewShow"),rankBtn=document.getElementById("rankBtn"),stage=document.getElementById("stage"),modeTitle=document.getElementById("modeTitle"),modeLine=document.getElementById("modeLine"),viewBadge=document.getElementById("viewBadge");
 var restartAfter=0,offBack=null,shareText="",pendingStart=null;
 function elapsedMs(t){return Math.max(0,Math.floor((t||nowMs())-game.startAt));}
 /* 손가락이 닿은 순간의 시각. 처리가 한 프레임 늦게 돌아도 기록이 밀리지 않게 이벤트 시각을 쓴다(옛 WebKit처럼 다른 기준의 값이면 지금 시각) */
@@ -60,16 +73,20 @@ function formatUnits(modeId,units){var mode=MODES[modeId],scale=modeId==="main"?
 function formatDiff(modeId,absUnits){var mode=MODES[modeId],scale=modeId==="main"?100:1000,whole=Math.floor(absUnits/scale),part=String(absUnits%scale).padStart(mode.digits,"0");return String(whole)+"."+part;}
 function signedDiff(modeId,diff){return diff===0?"±"+formatDiff(modeId,0):(diff>0?"+":"-")+formatDiff(modeId,Math.abs(diff));}
 function gradeText(modeId,absDiff){if(game.show)return absDiff===0?"정확해요. 이제 숫자를 숨기고 해 보세요":"연습 판이에요. 숫자를 숨기고도 해 보세요";if(absDiff===0)return "정각이에요. 2027년은 운이 따르겠어요";if(modeId==="main"){if(absDiff<=5)return "초시계가 몸 안에 있네요";if(absDiff<=15)return "감이 아주 좋아요";if(absDiff<=30)return "아까워요. 한 번만 더 해 보세요";if(absDiff<=60)return "조금 어긋났어요. 속으로 세어 보세요";if(absDiff<=100)return "1초 가까이 어긋났어요";if(absDiff<=300)return "마음이 급했거나 느긋했어요";return "딴생각했죠?";}if(absDiff<=10)return "초시계가 몸 안에 있네요";if(absDiff<=30)return "감이 아주 좋아요";if(absDiff<=60)return "아까워요. 한 번만 더 해 보세요";if(absDiff<=120)return "조금 어긋났어요";if(absDiff<=300)return "박자가 꽤 어긋났어요";return "딴생각했죠?";}
-/* 공유 글: 기록에 따라 도발 문구가 달라진다. 끝에 붙는 도전 링크는 window.ait.share가 붙인다 */
-function shareMessage(mode,record){var abs=Math.abs(record.diff),t=formatUnits(mode.id,record.units)+"초",d=formatDiff(mode.id,abs)+"초",goal=mode.label,way=record.diff>0?"늦게":"빨리";
-if(game.show)return record.diff===0?"숫자 보면서 "+goal+" 정각에 딱 멈췄다. 보면서 해도 이거 생각보다 어렵다? 너도 해 봐.":"숫자를 보면서 했는데도 "+goal+"에서 "+d+" "+way+" 멈췄다. 보고 해도 이 정도인데 너는 정각 찍을 수 있어?";
-if(record.diff===0)return "숫자 하나 안 보고 감으로만 "+goal+" '정각'에 멈췄다. 이건 못 이길걸?";
-if(abs<=(mode.id==="main"?5:10))return "숫자 안 보고 감으로만 "+goal+" 맞히기, 오차 겨우 "+d+". 이거 이기면 인정한다.";
-if(abs<=(mode.id==="main"?60:120))return "숫자 안 보고 감으로 "+goal+"에 멈추기, 나는 "+t+" ("+d+" "+way+"). 쉬워 보이지? 해 보면 안 쉽다.";
-return "숫자 안 보고 "+goal+"에 멈추랬는데 "+d+"나 "+(record.diff>0?"늦었다":"빨랐다")+"ㅋㅋ 너는 나보단 낫겠지? 확인해 봐.";}
+/* 공유 글: 친구에게 보내는 반말. 숨긴 판은 "난 숫자 안 보고도"로 자랑, 보면서 한 판은 "숫자 보면서 했는데도"로 시작해 읽자마자 갈린다.
+   오차 등급(정각·초시계가 몸 안에·1초 안쪽·그 밖)은 둘이 같다. 끝에 붙는 도전 링크는 window.ait.share가 붙인다 */
+function shareMessage(mode,record){var abs=Math.abs(record.diff),d=formatDiff(mode.id,abs)+"초",goal=mode.label,miss=record.diff>0?"늦었어":"빨랐어",near=abs<=(mode.id==="main"?5:10),mid=abs<=(mode.id==="main"?60:120);
+if(game.show){if(record.diff===0)return "숫자 보면서 하긴 했지만 "+goal+" 정각에 딱 멈췄어. 보고 해도 은근 어렵다? 너도 한 번에 해 봐.";
+if(near)return "숫자 보면서 했는데도 "+goal+"에서 "+d+" 빗나갔어. 보고 해도 아슬아슬하더라. 너는 정각 찍을 수 있어?";
+if(mid)return "숫자 보면서 했는데도 "+goal+"에서 "+d+"나 "+miss+". 보고 해도 이 정도야. 너는 될 것 같아?";
+return "숫자 빤히 보면서 했는데도 "+goal+"에서 "+d+"나 "+miss+"ㅋㅋ 보고 해도 이 모양이야. 너는 다를 것 같아?";}
+if(record.diff===0)return "난 숫자 안 보고도 "+goal+" 정각에 딱 멈췄어. 오차 0. 이건 못 이기지?";
+if(near)return "난 숫자 안 보고도 "+goal+"에서 "+d+"밖에 안 틀렸어. 이거 이기면 인정할게.";
+if(mid)return "난 숫자 안 보고도 "+goal+"에서 "+d+"만 "+miss+". 쉬워 보이지? 너도 숫자 가리고 해 봐.";
+return "난 숫자 안 보고 감으로만 했다가 "+goal+"에서 "+d+"나 "+miss+"ㅋㅋ 너도 숫자 없이 하면 별수 없을걸?";}
 function render(){var mode=MODES[game.mode],record, best,absDiff,gap,i,records,hidden,s,rank=!!(window.ait&&window.ait.leaderboard);
 if(game.state==="idle"){if(offBack){offBack();offBack=null;}}else if(!offBack)offBack=window.ait?.onBack?.(goHome);
-modeMain.className="tab"+(game.mode==="main"?" active":"");modeQuick.className="tab"+(game.mode==="quick"?" active":"");viewHide.className="tab"+(game.show?"":" active");viewShow.className="tab"+(game.show?" active":"");modeMain.disabled=modeQuick.disabled=viewHide.disabled=viewShow.disabled=game.state==="running";targetLabel.textContent="목표 "+mode.label+(game.show?" · 숫자 보면서":" · 숫자 숨김");
+document.documentElement.setAttribute("data-mode",mode.id);modeMain.className="mode-btn main"+(game.mode==="main"?" active":"");modeQuick.className="mode-btn quick"+(game.mode==="quick"?" active":"");viewHide.className="tab"+(game.show?"":" active");viewShow.className="tab"+(game.show?" active":"");modeMain.setAttribute("aria-pressed",game.mode==="main");modeQuick.setAttribute("aria-pressed",game.mode==="quick");viewHide.setAttribute("aria-pressed",!game.show);viewShow.setAttribute("aria-pressed",game.show);modeMain.disabled=modeQuick.disabled=viewHide.disabled=viewShow.disabled=game.state==="running";modeTitle.textContent=mode.title;modeLine.textContent=mode.line;targetLabel.textContent="목표 "+mode.label;viewBadge.textContent=game.show?"숫자 보면서 · 연습":"숫자 숨김";
 resultArea.hidden=game.state!=="result";shareBtn.hidden=game.state!=="result";actions.className="actions"+(game.state==="result"?" two":"");if(game.state!=="result")shareMsg.textContent="";
 if(game.state==="idle"){diffLine.hidden=true;gradeLine.hidden=true;hint.hidden=false;display.textContent=mode.id==="main"?"00.00":"0.000";/* 순위(토스 리더보드)는 숫자를 숨긴 20.27초 판만 매긴다. 순위가 없는 웹판에서는 안내하지 않는다 */hint.textContent=game.show?"숫자를 보면서 "+mode.label+"에 멈춰 보는 연습 판이에요."+(rank?" 순위는 숫자를 숨긴 20.27초 판만 매겨요.":""):(mode.id==="main"?"3초 뒤 숫자가 사라져요. 감으로 20.27초에 멈춰 보세요.":"0.5초 뒤 숫자가 사라져요. 감으로 2.027초에 멈춰 보세요."+(rank?" 순위는 20.27초 판만 매겨요.":""));mainBtn.textContent="시작";mainBtn.className="main-button";mainBtn.disabled=false;return;}
 if(game.state==="running"){diffLine.hidden=true;gradeLine.hidden=true;hint.hidden=false;hidden=!game.show&&elapsedMs()>=mode.hideAfterMs;display.textContent=hidden?mode.mask:formatUnits(mode.id,Math.floor(elapsedMs()/mode.unitMs));hint.textContent=hidden?"숫자를 가렸어요. 속으로 세어 보세요.":"";mainBtn.textContent="멈춤";mainBtn.className="main-button stop";mainBtn.disabled=false;return;}
@@ -79,7 +96,7 @@ function tick(){if(game.state==="running")render();window.requestAnimationFrame(
 function startRun(t){if(game.state!=="idle"&&game.state!=="result"&&game.state!=="void")return;t=t||nowMs();if(t<restartAfter)return;game.startAt=t;game.state="running";window.ait?.awake?.(true);render();}
 function stopRun(t){var mode,elapsed,units,diff;if(game.state!=="running")return;elapsed=elapsedMs(t);if(elapsed<300)return;mode=MODES[game.mode];units=Math.floor(elapsed/mode.unitMs);diff=units-mode.target;addRecord({units:units,diff:diff});game.state="result";restartAfter=(t||nowMs())+250;/* 멈춤을 두 번 눌러 바로 새 판이 시작되는 것만 막는다 */window.ait?.awake?.(false);window.ait?.haptic?.('tap');/* 'success'는 숨긴 판 gradeText 상위 두 등급(정각·초시계가 몸 안에)과 같은 기준. 보면서 한 연습 판은 울리지 않는다 */if(!game.show&&Math.abs(diff)<=(game.mode==="main"?5:10))window.ait?.haptic?.('success');/* 리더보드는 숫자를 숨긴 20.27초 판만, ms 오차 그대로 낸다. 2.027초 판(짧을수록 ms 오차가 작다)·연습 판과 섞으면 비교가 안 되고, 0.01초로 내리면 0에 동점이 몰린다 */if(!game.show&&game.mode==="main")window.ait?.score?.(Math.abs(elapsed-mode.target*mode.unitMs));render();}
 function goHome(){game.state="idle";restartAfter=0;window.ait?.awake?.(false);render();}
-function setMode(id){if(game.state==="running"||!MODES[id])return;game.mode=id;game.state="idle";restartAfter=0;render();}
+function setMode(id){if(game.state==="running"||!MODES[id])return;var moved=game.mode!==id;game.mode=id;game.state="idle";restartAfter=0;render();if(!moved)return;/* 다른 쪽으로 넘어간 느낌: 맨 위로 올리고 들어오는 움직임을 다시 튼다 */window.scrollTo(0,0);stage.classList.remove("enter");void stage.offsetWidth;stage.classList.add("enter");}
 function setView(show){if(game.state==="running")return;game.show=show;game.state="idle";restartAfter=0;render();}
 function shareHandler(event){event.preventDefault();var text=shareText;shareMsg.textContent="";var copyFallback=function(){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){shareMsg.textContent="공유 창을 못 열어서 글을 복사했어요. 친구에게 붙여 넣어 보내세요";},function(){shareMsg.textContent="공유하지 못했어요";});}else shareMsg.textContent="공유하지 못했어요";};
 var p=window.ait&&window.ait.share?window.ait.share(text):null;if(!p){copyFallback();return;}p.then(function(r){if(r==="copied")shareMsg.textContent="글을 복사했어요. 친구에게 붙여 넣어 보내세요";},copyFallback);}
