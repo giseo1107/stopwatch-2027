@@ -65,7 +65,7 @@ var clockFn=function(){return performance.now();};
 function nowMs(){return clockFn();}
 window.setClock=function(fn){clockFn=fn;};
 var mainBtn=document.getElementById("mainBtn"),display=document.getElementById("display"),hint=document.getElementById("hint"),targetLabel=document.getElementById("targetLabel"),resultArea=document.getElementById("resultArea"),diffLine=document.getElementById("diffLine"),gradeLine=document.getElementById("gradeLine"),bestLine=document.getElementById("bestLine"),gapLine=document.getElementById("gapLine"),recentList=document.getElementById("recentList"),shareBtn=document.getElementById("shareBtn"),shareMsg=document.getElementById("shareMsg"),actions=document.getElementById("actions"),quickBtn=document.getElementById("quickBtn"),modeMain=document.getElementById("modeMain"),modeQuick=document.getElementById("modeQuick"),viewHide=document.getElementById("viewHide"),viewShow=document.getElementById("viewShow"),rankBtn=document.getElementById("rankBtn"),stage=document.getElementById("stage"),modeTitle=document.getElementById("modeTitle"),modeLine=document.getElementById("modeLine"),viewBadge=document.getElementById("viewBadge");
-var restartAfter=0,offBack=null,shareText="",pendingStart=null;
+var restartAfter=0,offBack=null,shareText="",pendingStart=null,keyHeld=false;
 function elapsedMs(t){return Math.max(0,Math.floor((t||nowMs())-game.startAt));}
 /* 손가락이 닿은 순간의 시각. 처리가 한 프레임 늦게 돌아도 기록이 밀리지 않게 이벤트 시각을 쓴다(옛 WebKit처럼 다른 기준의 값이면 지금 시각) */
 function pressTime(e){var t=e&&e.timeStamp,n=nowMs();return t>0&&t<=n?t:n;}
@@ -98,7 +98,7 @@ function stopRun(t){var mode,elapsed,units,diff;if(game.state!=="running")return
 function goHome(){game.state="idle";restartAfter=0;window.ait?.awake?.(false);render();}
 function setMode(id){if(game.state==="running"||!MODES[id])return;var moved=game.mode!==id;game.mode=id;game.state="idle";restartAfter=0;render();if(!moved)return;/* 다른 쪽으로 넘어간 느낌: 맨 위로 올리고 들어오는 움직임을 다시 튼다 */window.scrollTo(0,0);stage.classList.remove("enter");void stage.offsetWidth;stage.classList.add("enter");}
 function setView(show){if(game.state==="running")return;game.show=show;game.state="idle";restartAfter=0;render();}
-function shareHandler(event){event.preventDefault();var text=shareText;shareMsg.textContent="";var copyFallback=function(){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){shareMsg.textContent="공유 창을 못 열어서 글을 복사했어요. 친구에게 붙여 넣어 보내세요";},function(){shareMsg.textContent="공유하지 못했어요";});}else shareMsg.textContent="공유하지 못했어요";};
+function shareHandler(event){event.preventDefault();/* 멈춤을 누른 그 손이 방금 나타난 공유 버튼에 떨어져 공유 창이 열리지 않게 멈춘 직후 0.4초는 무시한다 */if(nowMs()<restartAfter+150)return;var text=shareText;shareMsg.textContent="";var copyFallback=function(){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){shareMsg.textContent="공유 창을 못 열어서 글을 복사했어요. 친구에게 붙여 넣어 보내세요";},function(){shareMsg.textContent="공유하지 못했어요";});}else shareMsg.textContent="공유하지 못했어요";};
 var p=window.ait&&window.ait.share?window.ait.share(text):null;if(!p){copyFallback();return;}p.then(function(r){if(r==="copied")shareMsg.textContent="글을 복사했어요. 친구에게 붙여 넣어 보내세요";},copyFallback);}
 function primary(t){if(game.state==="running")stopRun(t);else startRun(t);}
 /* 멈춤은 손가락이 닿는 순간 바로. 시작은 닿은 순간의 시각을 기억해 두고 손을 뗄 때 그 시각으로 시작한다(늦어지지 않음).
@@ -107,6 +107,9 @@ function pressHandler(event){event.preventDefault();var t=pressTime(event);if(ga
 function releaseHandler(){var t=pendingStart;pendingStart=null;if(t!==null)startRun(t);}
 function cancelPress(){pendingStart=null;}
 mainBtn.addEventListener("pointerdown",pressHandler);mainBtn.addEventListener("pointerup",releaseHandler);mainBtn.addEventListener("pointercancel",cancelPress);mainBtn.addEventListener("pointerleave",cancelPress);
+/* 화면 읽기 프로그램·스위치 제어는 pointer 없이 click만 보낸다(detail 0). 키보드는 아래 keydown이 이미 처리하므로 겹치지 않게 뺀다 */
+mainBtn.addEventListener("click",function(event){if(event.detail===0&&!keyHeld)primary();});
+document.addEventListener("keydown",function(event){if(event.key===" "||event.key==="Enter")keyHeld=true;},true);document.addEventListener("keyup",function(){setTimeout(function(){keyHeld=false;},0);},true);/* 키를 누른 채 다른 앱으로 가면 keyup이 안 온다 */window.addEventListener("blur",function(){keyHeld=false;});
 /* 시각이 필요 없는 버튼은 click: 스크롤하려고 닿은 손으로 판이 바뀌지 않게 */
 modeMain.addEventListener("click",function(){setMode("main");});modeQuick.addEventListener("click",function(){setMode("quick");});quickBtn.addEventListener("click",function(){setMode("quick");});
 viewHide.addEventListener("click",function(){setView(false);});viewShow.addEventListener("click",function(){setView(true);});shareBtn.addEventListener("click",shareHandler);rankBtn.addEventListener("click",function(){window.ait?.leaderboard?.();});
@@ -151,7 +154,8 @@ render();window.requestAnimationFrame(tick);
     share: function (text) {
       var message = text + '\n\n도전해 보세요 👉 ' + location.origin + location.pathname;
       if (navigator.share) return navigator.share({ text: message }).then(function () { return 'shared'; }, function (e) { if (e && e.name === 'AbortError') return 'cancel'; return navigator.clipboard.writeText(message).then(function () { return 'copied'; }); });
-      return navigator.clipboard.writeText(message).then(function () { return 'copied'; });
+      // 클립보드가 없는 브라우저에서 예외가 그대로 튀지 않게 약속 안에서 부른다(게임이 '공유하지 못했어요'를 보여 준다)
+      return Promise.resolve().then(function () { return navigator.clipboard.writeText(message); }).then(function () { return 'copied'; });
     },
   };
   if ('serviceWorker' in navigator) addEventListener('load', function () { soft(navigator.serviceWorker.register('sw.js')); });
